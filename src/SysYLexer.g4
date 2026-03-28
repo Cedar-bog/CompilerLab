@@ -1,0 +1,55 @@
+lexer grammar SysYLexer;
+
+// 关键字
+CONST    : 'const';
+INT      : 'int';
+VOID     : 'void';
+IF       : 'if';
+ELSE     : 'else';
+WHILE    : 'while';
+BREAK    : 'break';
+CONTINUE : 'continue';
+RETURN   : 'return';
+
+// 操作符
+PLUS   : '+';
+MINUS  : '-';
+MUL    : '*';
+DIV    : '/';
+MOD    : '%';
+ASSIGN : '=';
+EQ     : '==';
+NEQ    : '!=';
+LT     : '<';
+GT     : '>';
+LE     : '<=';
+GE     : '>=';
+NOT    : '!';
+AND    : '&&';
+OR     : '||';
+
+// 分隔符
+L_PAREN   : '(';
+R_PAREN   : ')';
+L_BRACE   : '{';
+R_BRACE   : '}';
+L_BRACKT  : '[';
+R_BRACKT  : ']';
+COMMA     : ',';
+SEMICOLON : ';';
+
+// 标识符
+IDENT : [_a-zA-Z][_a-zA-Z0-9]* ;
+
+// 数字常量
+INTEGER_CONST
+    : '0' [0-7]*                     // 八进制数
+    | '0' [xX] [0-9a-fA-F]+          // 十六进制数
+    | [1-9][0-9]*                    // 十进制数
+    | '0'                            // 零
+    ;
+
+// 空白和注释
+WS : [ \r\n\t]+ -> skip ;
+LINE_COMMENT : '//' .*? '\n' -> skip ;
+MULTILINE_COMMENT : '/*' .*? '*/' -> skip ;
