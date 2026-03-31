@@ -1,6 +1,8 @@
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 import java.io.IOException;
 import java.util.List;
@@ -8,30 +10,51 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-        // 接收一个参数，即文件路径，并将文件内容传给词法分析器
         if (args.length < 1) {
             System.err.println("input path is required");
+            return;
         }
         String source = args[0];
         CharStream input = CharStreams.fromFileName(source);
+
+        // 词法分析器
         SysYLexer sysYLexer = new SysYLexer(input);
-
-        // 移除默认的ErrorListener，添加自行实现的ErrorListener给SysYLexer
-        LexerErrorListener errorListener = new LexerErrorListener();
+        LexerErrorListener lexerErrorListener = new LexerErrorListener();
         sysYLexer.removeErrorListeners();
-        sysYLexer.addErrorListener(errorListener);
+        sysYLexer.addErrorListener(lexerErrorListener);
 
-        // 触发lexer的错误检查并获得所有token
-        List<? extends Token> myTokens = sysYLexer.getAllTokens();
-
-        // 打印收到的错误信息或输出所有的token信息
-        if (errorListener.hasErrors()) {
-            errorListener.printErrors();
-        } else {
-            for (Token token : myTokens) {
-                printToken(token);
-            }
+        // 词法错误
+        List<? extends Token> allTokens = sysYLexer.getAllTokens();
+        if (lexerErrorListener.hasErrors()) {
+            lexerErrorListener.printErrors();
+            return;
         }
+
+        // token信息
+        for (Token token : allTokens) {
+            printToken(token);
+        }
+
+        sysYLexer.reset();
+        CommonTokenStream commonTokenStream = new CommonTokenStream(sysYLexer);
+
+        // 语法分析器
+        SysYParser sysYParser = new SysYParser(commonTokenStream);
+        ParserErrorListener parserErrorListener = new ParserErrorListener();
+        sysYParser.removeErrorListeners();
+        sysYParser.addErrorListener(parserErrorListener);
+
+        // 语法错误
+        ParseTree parseTree = sysYParser.program();
+        if (parserErrorListener.hasErrors()) {
+            parserErrorListener.printErrors();
+            return;
+        }
+
+        // 代码格式化
+        ParserFormatterVisitor parserFormatterVisitor = new ParserFormatterVisitor();
+        parserFormatterVisitor.visit(parseTree);
+        parserFormatterVisitor.print();
     }
 
     private static void printToken(Token token) {
@@ -50,7 +73,7 @@ public class Main {
             text = convertToDecimal(text);
         }
 
-        System.out.printf("%s %s at Line %d.%n", tokenName, text, line);
+        System.err.printf("%s %s at Line %d.%n", tokenName, text, line);
     }
 
     private static String convertToDecimal(String literal) {
