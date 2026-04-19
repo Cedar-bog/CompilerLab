@@ -10,12 +10,15 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-        if (args.length < 1) {
-            System.err.println("input path is required");
+        // args = new String[]{"./tests/test1.sysy"};
+
+        if (args.length < 2) {
+            System.err.println("input and output path is required");
             return;
         }
-        String source = args[0];
-        CharStream input = CharStreams.fromFileName(source);
+        String sourcePath = args[0];
+        String outputPath = args[1];
+        CharStream input = CharStreams.fromFileName(sourcePath);
 
         // 词法分析器
         SysYLexer sysYLexer = new SysYLexer(input);
@@ -31,9 +34,7 @@ public class Main {
         }
 
         // token信息
-        for (Token token : allTokens) {
-            printToken(token);
-        }
+        // for (Token token : allTokens) printToken(token);
 
         sysYLexer.reset();
         CommonTokenStream commonTokenStream = new CommonTokenStream(sysYLexer);
@@ -47,14 +48,20 @@ public class Main {
         // 语法错误
         ParseTree parseTree = sysYParser.program();
         if (parserErrorListener.hasErrors()) {
-            parserErrorListener.printErrors();
+            // parserErrorListener.printErrors();
             return;
         }
 
         // 代码格式化
         ParserFormatterVisitor parserFormatterVisitor = new ParserFormatterVisitor();
         parserFormatterVisitor.visit(parseTree);
-        parserFormatterVisitor.print();
+        // parserFormatterVisitor.print();
+
+        //类型检查
+        TypeCheckerVisitor typeCheckerVisitor = new TypeCheckerVisitor();
+        typeCheckerVisitor.visit(parseTree);
+        // if (typeCheckerVisitor.hasError()) typeCheckerVisitor.printErrors();
+        // else System.err.println("No semantic errors in the program!");
     }
 
     private static void printToken(Token token) {
