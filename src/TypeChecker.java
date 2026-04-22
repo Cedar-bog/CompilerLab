@@ -1,13 +1,15 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class TypeCheckerVisitor extends SysYParserBaseVisitor<Type> {
+public class TypeChecker extends SysYParserBaseVisitor<TypeChecker.Type> {
     private Scope currentScope;
     private FunctionType currentFunction;
     private boolean hasError = false;
     private final List<String> errorMessages = new ArrayList<>();
 
-    public TypeCheckerVisitor() {
+    public TypeChecker() {
         currentScope = new Scope(null);
     }
 
@@ -361,4 +363,98 @@ public class TypeCheckerVisitor extends SysYParserBaseVisitor<Type> {
     public Type visitConstExp(SysYParser.ConstExpContext ctx) {
         return visit(ctx.exp());
     }
+
+    public abstract static class Type {
+        public abstract boolean equals(Type other);
+    }
+
+    public static class VoidType extends Type {
+        private static final VoidType instance = new VoidType();
+        private VoidType() {}
+        public static VoidType get() { return instance; }
+
+        @Override
+        public boolean equals(Type other) {
+            return other instanceof VoidType;
+        }
+    }
+
+    public static class IntType extends Type {
+        private static final IntType instance = new IntType();
+        private IntType() {}
+        public static IntType get() { return instance; }
+
+        @Override
+        public boolean equals(Type other) {
+            return other instanceof IntType;
+        }
+    }
+
+    public static class ArrayType extends Type {
+        private final Type elementType;
+
+        public ArrayType(Type elementType) {
+            this.elementType = elementType;
+        }
+
+        public Type getElementType() { return elementType; }
+
+        @Override
+        public boolean equals(Type other) {
+            if (!(other instanceof ArrayType)) return false;
+            ArrayType otherArray = (ArrayType) other;
+            return this.elementType.equals(otherArray.elementType);
+        }
+    }
+
+    public static class FunctionType extends Type {
+        private final Type returnType;
+        private final List<Type> paramTypes;
+
+        public FunctionType(Type returnType, List<Type> paramTypes) {
+            this.returnType = returnType;
+            this.paramTypes = paramTypes;
+        }
+
+        public Type getReturnType() { return returnType; }
+        public List<Type> getParamTypes() { return paramTypes; }
+
+        @Override
+        public boolean equals(Type other) {
+            if (!(other instanceof FunctionType)) return false;
+            FunctionType otherFunc = (FunctionType) other;
+            if (!returnType.equals(otherFunc.returnType)) return false;
+            if (paramTypes.size() != otherFunc.paramTypes.size()) return false;
+            for (int i = 0; i < paramTypes.size(); i++) {
+                if (!paramTypes.get(i).equals(otherFunc.paramTypes.get(i))) return false;
+            }
+            return true;
+        }
+    }
+
+    public static class Scope {
+        public final Scope parent;
+        private final Map<String, Type> symbols = new HashMap<>();
+
+        public Scope(Scope parent) {
+            this.parent = parent;
+        }
+
+        public void put(String name, Type type) {
+            symbols.put(name, type);
+        }
+
+        public Type lookup(String name) {
+            for (Scope scope = this; scope != null; scope = scope.parent) {
+                Type type = scope.symbols.get(name);
+                if (type != null) return type;
+            }
+            return null;
+        }
+
+        public boolean containsInCurrentScope(String name) {
+            return symbols.containsKey(name);
+        }
+    }
 }
+

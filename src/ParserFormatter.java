@@ -1,6 +1,6 @@
 import java.util.List;
 
-public class ParserFormatterVisitor extends SysYParserBaseVisitor<Void> {
+public class ParserFormatter extends SysYParserBaseVisitor<Void> {
     private final StringBuilder stringBuilder = new StringBuilder();
     private int indentLevel = 0;
     private boolean needNewLine = false;
