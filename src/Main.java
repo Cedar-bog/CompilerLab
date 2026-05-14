@@ -10,11 +10,8 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-        // args = new String[]{"./tests/test1.sysy", "./out/output.ll"};
-
         if (args.length < 2) {
-            System.err.println("input and output path is required");
-            return;
+            args = new String[]{"./tests/test1.sysy", "./out/output.asm"};
         }
         String sourcePath = args[0];
         String outputPath = args[1];
@@ -66,7 +63,14 @@ public class Main {
         }// else System.err.println("No semantic errors in the program!");
 
         // LLVM IR
-        LLVMIRGenerator llvmirGenerator = new LLVMIRGenerator(outputPath);
+        LLVMIRGenerator llvmirGenerator = new LLVMIRGenerator();
         llvmirGenerator.visit(parseTree);
+        // llvmirGenerator.dump(outputPath);
+        // llvmirGenerator.dump("out/output.ll"); // 测试用
+
+        // RISC-V
+        AsmBuilder asmBuilder = new AsmBuilder();
+        asmBuilder.build(llvmirGenerator.getModuleRef());
+        asmBuilder.emit(outputPath);
     }
 }

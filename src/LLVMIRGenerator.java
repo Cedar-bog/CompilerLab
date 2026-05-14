@@ -1,4 +1,5 @@
 import kotlin.Pair;
+import org.bytedeco.llvm.LLVM.LLVMModuleRef;
 import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.optional.Option;
@@ -20,17 +21,14 @@ public class LLVMIRGenerator extends SysYParserBaseVisitor<Value> {
     private final SymbolTable symbolTable = new SymbolTable();
     private final Deque<LoopContext> loopStack = new ArrayDeque<>();
 
-    private final String outputPath;
+    public LLVMIRGenerator() {}
 
-    public LLVMIRGenerator(String outputPath) {
-        this.outputPath = outputPath;
+    public LLVMModuleRef getModuleRef() {
+        return module.getRef();
     }
 
-    @Override
-    public Value visitProgram(SysYParser.ProgramContext ctx) {
-        visitChildren(ctx);
+    public void dump(String outputPath) {
         module.dump(Option.of(new File(outputPath)));
-        return null;
     }
 
     @Override // 常数定义
