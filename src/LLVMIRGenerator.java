@@ -27,6 +27,15 @@ public class LLVMIRGenerator extends SysYParserBaseVisitor<Value> {
         return module.getRef();
     }
 
+    public void optimize() {
+        boolean changed;
+        do {
+            changed = ConstantPropagation.run(module);
+            changed |= UnusedVariableElimination.run(module);
+            changed |= DeadCodeElimination.run(module);
+        } while (changed);
+    }
+
     public void dump(String outputPath) {
         module.dump(Option.of(new File(outputPath)));
     }

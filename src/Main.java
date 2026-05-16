@@ -11,7 +11,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         if (args.length < 2) {
-            args = new String[]{"./tests/test1.sysy", "./out/output.asm"};
+            args = new String[]{"./tests/test1.sysy", "./out/output.ll"};
         }
         String sourcePath = args[0];
         String outputPath = args[1];
@@ -66,11 +66,14 @@ public class Main {
         LLVMIRGenerator llvmirGenerator = new LLVMIRGenerator();
         llvmirGenerator.visit(parseTree);
         // llvmirGenerator.dump(outputPath);
-        // llvmirGenerator.dump("out/output.ll"); // 测试用
+
+        // IR 优化
+        llvmirGenerator.optimize();
+        llvmirGenerator.dump(outputPath);
 
         // RISC-V
         AsmBuilder asmBuilder = new AsmBuilder();
         asmBuilder.build(llvmirGenerator.getModuleRef());
-        asmBuilder.emit(outputPath);
+        // asmBuilder.emit(outputPath);
     }
 }
